@@ -1,0 +1,572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JL Performance Hub</title>
+<style>
+:root {
+  --bg:#080c13; --panel:#101722; --panel2:#151f2c;
+  --line:#263448; --blue:#3988ff; --text:#edf3fc;
+  --muted:#8796aa; --green:#39c98a; --red:#ff6474;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#0c121c;border-right:1px solid var(--line);
+padding:25px 15px;flex-shrink:0}
+.brand{font-size:20px;font-weight:900;letter-spacing:1px;padding:5px 10px}
+.brand span{color:var(--blue)}
+.subbrand{font-size:10px;color:var(--muted);letter-spacing:2px;
+padding:5px 10px 25px}
+.nav-label{font-size:10px;color:var(--muted);padding:15px 10px 8px;
+letter-spacing:1.5px}
+.nav button{display:block;width:100%;border:0;background:none;
+color:#a9b7ca;text-align:left;padding:12px;border-radius:8px;
+margin:3px 0;font-size:13px}
+.nav button.active,.nav button:hover{background:#172b47;color:white}
+.nav button.active{border-left:3px solid var(--blue)}
+.main{flex:1;min-width:0;padding:30px;max-width:1500px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;
+gap:15px;margin-bottom:28px}
+h1{font-size:25px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:12px}
+.date{color:var(--muted);font-size:12px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);
+border-radius:12px;padding:18px;min-width:0}
+.metric-label{color:var(--muted);font-size:12px}
+.metric{font-size:25px;font-weight:800;margin:12px 0 5px;
+overflow-wrap:anywhere}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.section-title{font-size:16px;font-weight:750;margin:26px 0 14px}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;
+gap:10px;margin-bottom:15px}
+.panel-head h3{font-size:14px;margin:0}
+.btn{background:var(--blue);color:white;border:0;border-radius:7px;
+padding:10px 14px;font-size:12px;font-weight:700}
+.btn.secondary{background:#202e40;color:#dce8f8}
+.btn.danger{background:#51252f;color:#ffb6bf}
+input,select{background:#0a111b;border:1px solid var(--line);
+color:white;border-radius:7px;padding:11px;width:100%;min-width:0}
+input:focus,select:focus{outline:1px solid var(--blue)}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+gap:10px;margin-bottom:14px}
+.form label{font-size:11px;color:var(--muted);display:block}
+.form label input,.form label select{margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:500}
+td,th{padding:13px 9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+.empty{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+.bar-list{display:grid;gap:13px}
+.bar-row{display:grid;grid-template-columns:65px 1fr 65px;gap:10px;
+align-items:center;font-size:11px}
+.track{height:8px;background:#202c3b;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:var(--blue);border-radius:10px}
+.goal{margin:15px 0}
+.goal-head{display:flex;justify-content:space-between;font-size:12px;
+margin-bottom:8px;gap:8px}
+.check{display:flex;align-items:center;gap:10px;padding:12px 0;
+border-bottom:1px solid var(--line);font-size:13px}
+.check input{width:auto;accent-color:var(--blue)}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.tag{font-size:10px;padding:4px 7px;border-radius:5px;
+background:#1c304b;color:#8dbdff}
+.delete{background:none;border:0;color:var(--red);font-size:12px}
+canvas{width:100%;height:220px;display:block}
+.small-note{font-size:11px;color:var(--muted);line-height:1.6}
+h2{font-size:18px;margin:0 0 6px}
+.page-intro{margin-bottom:22px}
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .split{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{font-size:17px}
+ .subbrand{padding:2px 10px 10px}
+ .nav-label{display:none}
+ .nav{display:flex;overflow-x:auto;gap:5px}
+ .nav button{white-space:nowrap;width:auto;padding:10px;font-size:11px}
+ .main{padding:19px 13px}
+ .top{align-items:flex-start}
+ h1{font-size:21px}
+ .grid{gap:9px}
+ .card{padding:13px}
+ .metric{font-size:21px}
+ .form{grid-template-columns:1fr 1fr}
+}
+@media(max-width:370px){
+ .form{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand">JL <span>PERFORMANCE</span></div>
+ <div class="subbrand">PERSONAL BUSINESS COMMAND CENTER</div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="overview">◈ Overview</button>
+  <button data-page="business">▣ Detailing</button>
+  <button data-page="income">＄ Income & Expenses</button>
+  <button data-page="goals">◎ Savings Goals</button>
+  <button data-page="trading">⌁ Trading Journal</button>
+  <button data-page="habits">✓ Daily Habits</button>
+ </nav>
+ <div class="nav-label">TOOLS</div>
+ <nav class="nav">
+  <button data-page="settings">⚙ Settings & Data</button>
+ </nav>
+</aside>
+
+<main class="main">
+ <header class="top">
+  <div><h1 id="pageTitle">Overview</h1>
+  <div class="muted">Build your business. Track your progress. Grow.</div></div>
+  <div class="date" id="today"></div>
+ </header>
+
+<section class="page active" id="overview">
+ <div class="grid">
+  <div class="card"><div class="metric-label">TOTAL INCOME</div>
+   <div class="metric positive" id="totalIncome">$0</div>
+   <div class="muted">All income sources</div></div>
+  <div class="card"><div class="metric-label">TOTAL EXPENSES</div>
+   <div class="metric" id="totalExpenses">$0</div>
+   <div class="muted">Recorded expenses</div></div>
+  <div class="card"><div class="metric-label">NET CASH FLOW</div>
+   <div class="metric" id="netProfit">$0</div>
+   <div class="muted">Income minus expenses</div></div>
+  <div class="card"><div class="metric-label">DETAILING JOBS</div>
+   <div class="metric" id="jobCount">0</div>
+   <div class="muted">Completed jobs recorded</div></div>
+ </div>
+ <div class="section-title">Business performance</div>
+ <div class="split">
+  <div class="card">
+   <div class="panel-head"><h3>Monthly income</h3>
+    <span class="tag">Last 6 months</span></div>
+   <canvas id="incomeChart"></canvas>
+  </div>
+  <div class="card">
+   <div class="panel-head"><h3>Income sources</h3></div>
+   <div id="sources" class="bar-list"></div>
+  </div>
+ </div>
+ <div class="section-title">Recent activity</div>
+ <div class="card table-wrap">
+  <table><thead><tr><th>Date</th><th>Source</th>
+   <th>Description</th><th>Amount</th></tr></thead>
+   <tbody id="recent"></tbody></table>
+ </div>
+</section>
+
+<section class="page" id="business">
+ <div class="page-intro"><h2>JL Mobile Detail</h2>
+ <div class="muted">Track customers, completed jobs and detailing revenue.</div></div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">COMPLETED JOBS</div>
+   <div class="metric" id="completedJobs">0</div></div>
+  <div class="card"><div class="metric-label">DETAIL REVENUE</div>
+   <div class="metric positive" id="detailRevenue">$0</div></div>
+  <div class="card"><div class="metric-label">AVERAGE TICKET</div>
+   <div class="metric" id="averageTicket">$0</div></div>
+  <div class="card"><div class="metric-label">CUSTOMERS</div>
+   <div class="metric" id="customers">0</div></div>
+ </div>
+ <div class="section-title">Add detailing job</div>
+ <div class="card">
+  <form id="jobForm" class="form">
+   <label>Customer<input name="customer" placeholder="Customer name" required></label>
+   <label>Service<input name="service" placeholder="Full detail" required></label>
+   <label>Price ($)<input name="amount" type="number" min="0" step=".01" required></label>
+   <label>Date<input name="date" type="date" required></label>
+   <label>Status<select name="status"><option>Completed</option><option>Booked</option><option>Pending</option></select></label>
+   <label>Payment<select name="payment"><option>Paid</option><option>Unpaid</option></select></label>
+   <button class="btn" type="submit" style="align-self:end">+ Add job</button>
+  </form>
+ </div>
+ <div class="section-title">Job history</div>
+ <div class="card table-wrap"><table>
+  <thead><tr><th>Date</th><th>Customer</th><th>Service</th>
+  <th>Status</th><th>Price</th><th></th></tr></thead>
+  <tbody id="jobs"></tbody>
+ </table></div>
+</section>
+
+<section class="page" id="income">
+ <div class="page-intro"><h2>Income & Expenses</h2>
+ <div class="muted">Record every dollar coming in and going out.</div></div>
+ <div class="section-title">Add transaction</div>
+ <div class="card">
+  <form id="transactionForm" class="form">
+   <label>Type<select name="type"><option value="income">Income</option><option value="expense">Expense</option></select></label>
+   <label>Source<select name="source">
+    <option>Detailing</option><option>Employment</option>
+    <option>Depop / Reselling</option><option>Other Business</option>
+    <option>Trading</option><option>Personal</option></select></label>
+   <label>Amount ($)<input name="amount" type="number" min=".01" step=".01" required></label>
+   <label>Description<input name="description" placeholder="What was it for?" required></label>
+   <label>Date<input name="date" type="date" required></label>
+   <button class="btn" type="submit" style="align-self:end">+ Save transaction</button>
+  </form>
+ </div>
+ <div class="section-title">Transactions</div>
+ <div class="card table-wrap"><table>
+  <thead><tr><th>Date</th><th>Type</th><th>Source</th>
+  <th>Description</th><th>Amount</th><th></th></tr></thead>
+  <tbody id="transactions"></tbody>
+ </table></div>
+ <p class="small-note">This is a personal cash-flow tracker, not a tax accounting system. Record business and personal transactions separately and retain original receipts.</p>
+</section>
+
+<section class="page" id="goals">
+ <div class="page-intro"><h2>Savings & Milestones</h2>
+ <div class="muted">Set financial targets and monitor your progress.</div></div>
+ <div class="section-title">Create a savings goal</div>
+ <div class="card">
+  <form id="goalForm" class="form">
+   <label>Goal name<input name="name" placeholder="Portland moving fund" required></label>
+   <label>Target ($)<input name="target" type="number" min=".01" step=".01" required></label>
+   <label>Current savings ($)<input name="current" type="number" min="0" step=".01" value="0" required></label>
+   <button class="btn" type="submit" style="align-self:end">+ Create goal</button>
+  </form>
+ </div>
+ <div class="section-title">Your goals</div>
+ <div class="card" id="goalList"></div>
+</section>
+
+<section class="page" id="trading">
+ <div class="page-intro"><h2>Trading Journal</h2>
+ <div class="muted">Document your setups, decisions and results.</div></div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">TRADES LOGGED</div>
+   <div class="metric" id="tradeCount">0</div></div>
+  <div class="card"><div class="metric-label">WIN RATE</div>
+   <div class="metric" id="winRate">0%</div></div>
+  <div class="card"><div class="metric-label">NET P&L</div>
+   <div class="metric" id="tradePL">$0</div></div>
+  <div class="card"><div class="metric-label">AVERAGE R:R</div>
+   <div class="metric" id="avgRR">0</div></div>
+ </div>
+ <div class="section-title">Log a trade</div>
+ <div class="card">
+  <form id="tradeForm" class="form">
+   <label>Market<input name="market" placeholder="MES / ES / Stock" required></label>
+   <label>Setup<input name="setup" placeholder="Sweep + CISD + FVG" required></label>
+   <label>Result<select name="result"><option>Win</option><option>Loss</option><option>Breakeven</option></select></label>
+   <label>Profit / Loss ($)<input name="pnl" type="number" step=".01" required></label>
+   <label>Risk / Reward<input name="rr" type="number" min="0" step=".1" placeholder="2" required></label>
+   <label>Date<input name="date" type="date" required></label>
+   <button class="btn" type="submit" style="align-self:end">+ Log trade</button>
+  </form>
+ </div>
+ <div class="section-title">Trade history</div>
+ <div class="card table-wrap"><table>
+  <thead><tr><th>Date</th><th>Market</th><th>Setup</th>
+  <th>Result</th><th>P&L</th><th>R:R</th><th></th></tr></thead>
+  <tbody id="trades"></tbody></table></div>
+ <p class="small-note">Journal statistics are descriptive, not predictive. A recorded win rate or risk/reward ratio does not establish a profitable trading strategy.</p>
+</section>
+
+<section class="page" id="habits">
+ <div class="page-intro"><h2>Daily Performance</h2>
+ <div class="muted">Keep your routine consistent and track your execution.</div></div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">TODAY'S COMPLETION</div>
+   <div class="metric" id="habitPercent">0%</div></div>
+  <div class="card"><div class="metric-label">TASKS COMPLETED</div>
+   <div class="metric" id="habitCount">0 / 6</div></div>
+ </div>
+ <div class="section-title">Daily checklist</div>
+ <div class="card" id="habitList"></div>
+ <p class="small-note">Your checklist resets each calendar day. Your recorded business and financial data remains saved.</p>
+</section>
+
+<section class="page" id="settings">
+ <div class="page-intro"><h2>Settings & Data</h2>
+ <div class="muted">Manage your dashboard and protect your records.</div></div>
+ <div class="card">
+  <h3>Export your data</h3>
+  <p class="small-note">Download all your recorded jobs, transactions, savings goals and trades as a JSON backup.</p>
+  <button class="btn" onclick="exportData()">Download backup</button>
+  <button class="btn secondary" onclick="exportCSV()">Export transactions CSV</button>
+ </div>
+ <div class="section-title">Restore backup</div>
+ <div class="card">
+  <p class="small-note">Restore a previously downloaded JSON backup. This replaces the data currently stored in this browser.</p>
+  <input type="file" id="restoreFile" accept=".json">
+  <button class="btn" style="margin-top:10px" onclick="restoreData()">Restore backup</button>
+ </div>
+ <div class="section-title">Storage information</div>
+ <div class="card">
+  <h3>Browser storage</h3>
+  <p class="small-note">Your records are saved locally in this browser using localStorage. They do not automatically sync between devices or browsers. Export regular backups. Avoid entering sensitive financial account details.</p>
+  <button class="btn danger" onclick="clearData()">Delete all dashboard data</button>
+ </div>
+</section>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date().toISOString().slice(0,10);
+const money = n => new Intl.NumberFormat('en-US',{
+ style:'currency',currency:'USD',maximumFractionDigits:2
+}).format(Number(n)||0);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+let data;
+try{
+ data=JSON.parse(localStorage.getItem('jlHubData'))||{};
+}catch(e){data={};}
+data.jobs=Array.isArray(data.jobs)?data.jobs:[];
+data.transactions=Array.isArray(data.transactions)?data.transactions:[];
+data.goals=Array.isArray(data.goals)?data.goals:[];
+data.trades=Array.isArray(data.trades)?data.trades:[];
+function save(){
+ localStorage.setItem('jlHubData',JSON.stringify(data));
+ render();
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function total(list){return list.reduce((s,x)=>s+Number(x.amount||0),0)}
+function rowEmpty(cols){return `<tr><td colspan="${cols}" class="empty">No records yet. Add your first entry above.</td></tr>`}
+function field(form,name){return form.elements[name].value.trim()}
+function dateInput(form){return field(form,'date')||today}
+function removeItem(list,key){
+ if(!confirm('Delete this record?'))return;
+ data[key]=data[key].filter(x=>x.id!==list);
+ save();
+}
+function addTransaction(type,source,description,amount,date){
+ data.transactions.push({id:id(),type,source,description,amount:Number(amount),date});
+}
+
+document.querySelectorAll('[data-page]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  $(btn.dataset.page).classList.add('active');
+  $('pageTitle').textContent=btn.textContent.trim().replace(/^[◈▣＄◎⌁✓⚙]\s*/,'');
+ });
+});
+$('today').textContent=new Date().toLocaleDateString('en-US',{
+ weekday:'short',month:'short',day:'numeric',year:'numeric'
+});
+
+$('jobForm').elements.date.value=today;
+$('transactionForm').elements.date.value=today;
+$('tradeForm').elements.date.value=today;
+
+$('jobForm').addEventListener('submit',e=>{
+ e.preventDefault();let f=e.target;
+ const job={id:id(),customer:field(f,'customer'),service:field(f,'service'),
+ amount:Number(field(f,'amount')),date:dateInput(f),
+ status:field(f,'status'),payment:field(f,'payment')};
+ data.jobs.push(job);
+ if(job.status==='Completed' && job.payment==='Paid')
+ addTransaction('income','Detailing',job.customer+' - '+job.service,job.amount,job.date);
+ f.reset();f.elements.date.value=today;save();
+});
+$('transactionForm').addEventListener('submit',e=>{
+ e.preventDefault();let f=e.target;
+ addTransaction(field(f,'type'),field(f,'source'),field(f,'description'),
+ field(f,'amount'),dateInput(f));
+ f.reset();f.elements.date.value=today;save();
+});
+$('goalForm').addEventListener('submit',e=>{
+ e.preventDefault();let f=e.target;
+ data.goals.push({id:id(),name:field(f,'name'),
+ target:Number(field(f,'target')),current:Number(field(f,'current'))});
+ f.reset();save();
+});
+$('tradeForm').addEventListener('submit',e=>{
+ e.preventDefault();let f=e.target;
+ data.trades.push({id:id(),market:field(f,'market'),setup:field(f,'setup'),
+ result:field(f,'result'),pnl:Number(field(f,'pnl')),
+ rr:Number(field(f,'rr')),date:dateInput(f)});
+ f.reset();f.elements.date.value=today;save();
+});
+
+function render(){
+ const incomes=data.transactions.filter(x=>x.type==='income');
+ const expenses=data.transactions.filter(x=>x.type==='expense');
+ const inc=total(incomes),exp=total(expenses);
+ $('totalIncome').textContent=money(inc);
+ $('totalExpenses').textContent=money(exp);
+ $('netProfit').textContent=money(inc-exp);
+ $('netProfit').className='metric '+(inc-exp>=0?'positive':'negative');
+
+ const completed=data.jobs.filter(x=>x.status==='Completed');
+ const detailRevenue=total(completed.filter(x=>x.payment==='Paid'));
+ $('jobCount').textContent=completed.length;
+ $('completedJobs').textContent=completed.length;
+ $('detailRevenue').textContent=money(detailRevenue);
+ $('averageTicket').textContent=money(completed.length?
+ total(completed)/completed.length:0);
+ $('customers').textContent=new Set(data.jobs.map(x=>x.customer.toLowerCase())).size;
+
+ $('jobs').innerHTML=data.jobs.slice().reverse().map(j=>`
+ <tr><td>${esc(j.date)}</td><td>${esc(j.customer)}</td>
+ <td>${esc(j.service)}</td><td>${esc(j.status)} / ${esc(j.payment)}</td>
+ <td>${money(j.amount)}</td><td><button class="delete" onclick="removeItem('${j.id}','jobs')">Delete</button></td></tr>
+ `).join('')||rowEmpty(6);
+
+ $('transactions').innerHTML=data.transactions.slice().reverse().map(t=>`
+ <tr><td>${esc(t.date)}</td><td>${esc(t.type)}</td>
+ <td>${esc(t.source)}</td><td>${esc(t.description)}</td>
+ <td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'-'}${money(t.amount)}</td>
+ <td><button class="delete" onclick="removeItem('${t.id}','transactions')">Delete</button></td></tr>
+ `).join('')||rowEmpty(6);
+
+ $('recent').innerHTML=data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(t=>`
+ <tr><td>${esc(t.date)}</td><td>${esc(t.source)}</td>
+ <td>${esc(t.description)}</td><td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'-'}${money(t.amount)}</td></tr>
+ `).join('')||rowEmpty(4);
+
+ const sources={};
+ incomes.forEach(t=>sources[t.source]=(sources[t.source]||0)+Number(t.amount));
+ const max=Math.max(1,...Object.values(sources));
+ $('sources').innerHTML=Object.entries(sources).map(([name,value])=>`
+ <div class="bar-row"><span>${esc(name)}</span>
+ <div class="track"><div class="fill" style="width:${value/max*100}%"></div></div>
+ <b>${money(value)}</b></div>`).join('')||'<div class="empty">No income recorded yet.</div>';
+ drawChart();
+
+ $('goalList').innerHTML=data.goals.map(g=>{
+ const pct=Math.min(100,g.current/g.target*100);
+ return `<div class="goal"><div class="goal-head">
+ <b>${esc(g.name)}</b><span>${money(g.current)} / ${money(g.target)}</span></div>
+ <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+ <div class="goal-head" style="margin-top:8px"><span>${pct.toFixed(1)}% complete</span>
+ <span><button class="delete" onclick="updateGoal('${g.id}')">Update</button>
+ <button class="delete" onclick="removeItem('${g.id}','goals')">Delete</button></span></div></div>`;
+ }).join('')||'<div class="empty">Create your first savings goal.</div>';
+
+ const wins=data.trades.filter(t=>t.result==='Win').length;
+ const decisive=data.trades.filter(t=>t.result!=='Breakeven').length;
+ const pl=total(data.trades.map(t=>({amount:t.pnl})));
+ $('tradeCount').textContent=data.trades.length;
+ $('winRate').textContent=(decisive?wins/decisive*100:0).toFixed(1)+'%';
+ $('tradePL').textContent=money(pl);
+ $('tradePL').className='metric '+(pl>=0?'positive':'negative');
+ $('avgRR').textContent=data.trades.length?
+ (data.trades.reduce((s,t)=>s+t.rr,0)/data.trades.length).toFixed(2):'0';
+ $('trades').innerHTML=data.trades.slice().reverse().map(t=>`
+ <tr><td>${esc(t.date)}</td><td>${esc(t.market)}</td>
+ <td>${esc(t.setup)}</td><td>${esc(t.result)}</td>
+ <td class="${t.pnl>=0?'positive':'negative'}">${money(t.pnl)}</td>
+ <td>${Number(t.rr).toFixed(1)}</td>
+ <td><button class="delete" onclick="removeItem('${t.id}','trades')">Delete</button></td></tr>
+ `).join('')||rowEmpty(7);
+ renderHabits();
+}
+function updateGoal(gid){
+ const g=data.goals.find(x=>x.id===gid);if(!g)return;
+ const val=prompt('Enter your new current savings amount:',g.current);
+ if(val===null)return;
+ if(val.trim()===''||!Number.isFinite(Number(val))||Number(val)<0){
+ alert('Enter a valid non-negative amount.');return;
+ }
+ g.current=Number(val);save();
+}
+const habitNames=['Hydration first','15 minutes off phone',
+ 'Protein-focused meals','30+ minutes of activity',
+ 'Complete business tasks','Review trading / financial journal'];
+function renderHabits(){
+ const key='jlHabits-'+today;
+ let checked={};
+ try{checked=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+ const count=habitNames.filter((_,i)=>checked[i]).length;
+ $('habitPercent').textContent=Math.round(count/habitNames.length*100)+'%';
+ $('habitCount').textContent=count+' / '+habitNames.length;
+ $('habitList').innerHTML=habitNames.map((name,i)=>`
+ <label class="check ${checked[i]?'done':''}">
+ <input type="checkbox" ${checked[i]?'checked':''} onchange="toggleHabit(${i},this.checked)">
+ <span>${name}</span></label>`).join('');
+}
+function toggleHabit(i,value){
+ const key='jlHabits-'+today;let c={};
+ try{c=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+ c[i]=value;localStorage.setItem(key,JSON.stringify(c));renderHabits();
+}
+function drawChart(){
+ const canvas=$('incomeChart'),ctx=canvas.getContext('2d');
+ const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=rect.width*dpr;canvas.height=220*dpr;
+ ctx.scale(dpr,dpr);
+ const w=rect.width,h=220;
+ ctx.clearRect(0,0,w,h);
+ const months=[];
+ for(let i=5;i>=0;i--){
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+  const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const value=total(data.transactions.filter(t=>t.type==='income'&&t.date.startsWith(key)));
+  months.push({label:d.toLocaleDateString('en-US',{month:'short'}),value});
+ }
+ const max=Math.max(100,...months.map(m=>m.value));
+ const left=12,bottom=185,top=18;
+ ctx.font='10px Arial';ctx.textAlign='center';
+ months.forEach((m,i)=>{
+  const x=left+(i+.5)*(w-left-10)/6;
+  const bh=(m.value/max)*(bottom-top);
+  ctx.fillStyle='#3988ff';
+  ctx.fillRect(x-13,bottom-bh,26,bh);
+  ctx.fillStyle='#8796aa';ctx.fillText(m.label,x,205);
+  ctx.fillStyle='#edf3fc';ctx.fillText(m.value>=1000?'$'+(m.value/1000).toFixed(1)+'k':'$'+Math.round(m.value),x,bottom-bh-7);
+ });
+}
+window.addEventListener('resize',()=>{if($('overview').classList.contains('active'))drawChart()});
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ downloadBlob(blob,'jl-performance-backup.json');
+}
+function exportCSV(){
+ const rows=[['Date','Type','Source','Description','Amount'],
+ ...data.transactions.map(t=>[t.date,t.type,t.source,t.description,t.amount])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ downloadBlob(new Blob([csv],{type:'text/csv'}),'jl-transactions.csv');
+}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function restoreData(){
+ const file=$('restoreFile').files[0];if(!file){alert('Choose a backup file first.');return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+  const x=JSON.parse(reader.result);
+  if(!x||!Array.isArray(x.jobs)||!Array.isArray(x.transactions)||
+  !Array.isArray(x.goals)||!Array.isArray(x.trades))throw Error();
+  if(!confirm('Replace all current dashboard records with this backup?'))return;
+  data=x;save();alert('Backup restored.');
+ }catch(e){alert('Invalid backup file.');}
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm('Permanently delete all dashboard records from this browser?'))return;
+ if(!confirm('Are you absolutely sure? Export a backup first if needed.'))return;
+ data={jobs:[],transactions:[],goals:[],trades:[]};
+ localStorage.removeItem('jlHubData');save();
+}
+render();
+</script>
+</body>
+</html>
